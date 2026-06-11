@@ -1,0 +1,44 @@
+name: build v2rayN大饼代理
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: build x64
+    runs-on: windows-latest
+    env:
+      Output: ${{ github.workspace }}\publish
+      Project: v2rayN.Desktop\v2rayN.Desktop.csproj
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v6
+      with:
+        submodules: 'recursive'
+        fetch-depth: '0'
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v5.3.0
+      with:
+        dotnet-version: '10.0.1xx'
+
+    - name: Build v2rayN大饼代理
+      working-directory: ./v2rayN
+      run: dotnet publish ${{ env.Project }} -c Release -r win-x64 -p:SelfContained=true -p:EnableWindowsTargeting=true -o ${{ env.Output }}
+
+    - name: Build AmazTool
+      working-directory: ./v2rayN
+      run: dotnet publish ./AmazTool/AmazTool.csproj -c Release -r win-x64 -p:SelfContained=true -p:PublishTrimmed=true -p:EnableWindowsTargeting=true -o ${{ env.Output }}
+
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v7.0.1
+      with:
+        name: v2rayN大饼代理-win-x64
+        path: ${{ env.Output }}
